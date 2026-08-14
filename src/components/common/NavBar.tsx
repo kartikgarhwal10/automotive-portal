@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, X, Star, Calendar, ShieldCheck, Newspaper } from 'lucide-react';
+import { ChevronDown, ChevronUp, X, Star, Calendar, ShieldCheck, Newspaper, Compass, GitCompare, Info } from 'lucide-react';
 
 interface NavBarProps {
   isMobileMenuOpen: boolean;
@@ -9,6 +9,10 @@ interface NavBarProps {
 
 export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuClose }) => {
   const navigate = useNavigate();
+
+  // Accordion toggle states for mobile drawer (PRD 8)
+  const [isCarsOpen, setIsCarsOpen] = useState(false);
+  const [isBikesOpen, setIsBikesOpen] = useState(false);
 
   const handleLinkClick = (path: string) => {
     navigate(path);
@@ -22,9 +26,7 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
         <div className="max-w-[1300px] mx-auto px-4 flex items-center gap-1">
           
           {/* New Cars Dropdown */}
-          <div 
-            className="group relative"
-          >
+          <div className="group relative">
             <button className="h-12 px-4 hover:bg-brand-red flex items-center gap-1 transition-colors cursor-pointer">
               <span>New Cars</span>
               <ChevronDown size={14} className="opacity-60" />
@@ -62,7 +64,7 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
                 </ul>
               </div>
 
-              <div className="bg-brand-light rounded-xl p-4 flex flex-col justify-between">
+              <div className="bg-brand-light rounded-xl p-4 flex flex-col justify-between text-left">
                 <div>
                   <span className="text-[10px] bg-brand-red text-white px-2 py-0.5 rounded font-extrabold tracking-widest uppercase">
                     FEATURED EV
@@ -83,9 +85,7 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
           </div>
 
           {/* New Bikes Dropdown */}
-          <div 
-            className="group relative"
-          >
+          <div className="group relative">
             <button className="h-12 px-4 hover:bg-brand-red flex items-center gap-1 transition-colors cursor-pointer">
               <span>New Bikes</span>
               <ChevronDown size={14} className="opacity-60" />
@@ -120,7 +120,7 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
                 </ul>
               </div>
 
-              <div className="bg-brand-light rounded-xl p-4 flex flex-col justify-between">
+              <div className="bg-brand-light rounded-xl p-4 flex flex-col justify-between text-left">
                 <div>
                   <span className="text-[10px] bg-brand-dark text-white px-2 py-0.5 rounded font-extrabold tracking-widest uppercase">
                     UPCOMING
@@ -165,10 +165,11 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
         </div>
       </nav>
 
-      {/* --- MOBILE COLLAPSIBLE DRAWER MENU --- */}
+      {/* --- MOBILE COLLAPSIBLE DRAWER MENU (PRD 8) --- */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex">
-          <div className="w-[80vw] max-w-sm bg-white h-full flex flex-col shadow-2xl relative animate-slide-right animate-duration-300">
+          <div className="w-[88vw] max-w-sm bg-white h-full flex flex-col shadow-2xl relative animate-slide-right animate-duration-300">
+            
             {/* Drawer Header */}
             <div className="p-4 border-b border-brand-border flex items-center justify-between">
               <span className="font-extrabold text-lg tracking-tight text-brand-dark">
@@ -176,65 +177,105 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
               </span>
               <button 
                 onClick={onMobileMenuClose}
-                className="text-brand-muted hover:text-brand-red p-1 cursor-pointer"
+                className="text-brand-muted hover:text-brand-red p-2.5 cursor-pointer focus:outline-none"
+                aria-label="Close menu drawer"
               >
                 <X size={20} />
               </button>
             </div>
 
             {/* Drawer Links */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-1">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2 text-left">
+              
+              {/* Home Dashboard */}
               <button 
                 onClick={() => handleLinkClick('/')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
+                className="w-full text-left h-12 px-4 rounded-xl font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
               >
-                <Star size={18} className="text-brand-red" />
+                <Compass size={18} className="text-brand-red" />
                 <span>Home Dashboard</span>
               </button>
 
-              <button 
-                onClick={() => handleLinkClick('/cars')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
-              >
-                <Star size={18} className="text-brand-red" />
-                <span>Explore New Cars</span>
-              </button>
+              {/* Cars Accordion Category */}
+              <div className="space-y-1">
+                <button
+                  onClick={() => setIsCarsOpen(!isCarsOpen)}
+                  className={`w-full text-left h-12 px-4 rounded-xl font-bold text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                    isCarsOpen ? 'bg-brand-red/5 text-brand-red' : 'text-brand-dark hover:bg-brand-light'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Star size={18} className="text-brand-red" />
+                    <span>New Cars</span>
+                  </span>
+                  {isCarsOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </button>
+                
+                {isCarsOpen && (
+                  <div className="pl-11 pr-4 py-2 space-y-3 border-l border-brand-border ml-6 animate-fade-in text-xs font-semibold text-brand-dark">
+                    <button onClick={() => handleLinkClick('/cars')} className="block text-left w-full hover:text-brand-red py-1">All New Cars</button>
+                    <button onClick={() => handleLinkClick('/cars?bodyType=SUV')} className="block text-left w-full hover:text-brand-red py-1">SUVs</button>
+                    <button onClick={() => handleLinkClick('/cars?fuel=Electric')} className="block text-left w-full hover:text-brand-red py-1">Electric Cars</button>
+                    <button onClick={() => handleLinkClick('/cars?maxPrice=10')} className="block text-left w-full hover:text-brand-red py-1">Under ₹10 Lakh</button>
+                  </div>
+                )}
+              </div>
 
-              <button 
-                onClick={() => handleLinkClick('/bikes')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
-              >
-                <Star size={18} className="text-brand-red" />
-                <span>Explore New Bikes</span>
-              </button>
+              {/* Bikes Accordion Category */}
+              <div className="space-y-1">
+                <button
+                  onClick={() => setIsBikesOpen(!isBikesOpen)}
+                  className={`w-full text-left h-12 px-4 rounded-xl font-bold text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                    isBikesOpen ? 'bg-brand-red/5 text-brand-red' : 'text-brand-dark hover:bg-brand-light'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Star size={18} className="text-brand-red" />
+                    <span>New Bikes</span>
+                  </span>
+                  {isBikesOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </button>
+                
+                {isBikesOpen && (
+                  <div className="pl-11 pr-4 py-2 space-y-3 border-l border-brand-border ml-6 animate-fade-in text-xs font-semibold text-brand-dark">
+                    <button onClick={() => handleLinkClick('/bikes')} className="block text-left w-full hover:text-brand-red py-1">All New Bikes</button>
+                    <button onClick={() => handleLinkClick('/bikes?bodyType=Cruiser')} className="block text-left w-full hover:text-brand-red py-1">Cruiser Bikes</button>
+                    <button onClick={() => handleLinkClick('/bikes?fuel=Electric')} className="block text-left w-full hover:text-brand-red py-1">Electric Scooters</button>
+                  </div>
+                )}
+              </div>
 
+              {/* Used Cars */}
               <button 
                 onClick={() => handleLinkClick('/used-cars')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
+                className="w-full text-left h-12 px-4 rounded-xl font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
               >
                 <ShieldCheck size={18} className="text-brand-red" />
                 <span>Used Cars Marketplace</span>
               </button>
 
+              {/* Upcoming launches */}
               <button 
                 onClick={() => handleLinkClick('/cars?upcoming=true')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
+                className="w-full text-left h-12 px-4 rounded-xl font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
               >
                 <Calendar size={18} className="text-brand-red" />
                 <span>Upcoming Launches</span>
               </button>
 
+              {/* Comparisons */}
               <button 
                 onClick={() => handleLinkClick('/compare')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
+                className="w-full text-left h-12 px-4 rounded-xl font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
               >
-                <Star size={18} className="text-brand-red" />
+                <GitCompare size={18} className="text-brand-red" />
                 <span>Compare Vehicles</span>
               </button>
 
+              {/* Newsroom */}
               <button 
                 onClick={() => handleLinkClick('/news')}
-                className="w-full text-left py-3 px-4 rounded-lg font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
+                className="w-full text-left h-12 px-4 rounded-xl font-bold text-sm text-brand-dark hover:bg-brand-light flex items-center gap-3 transition-colors cursor-pointer"
               >
                 <Newspaper size={18} className="text-brand-red" />
                 <span>Automotive News</span>
@@ -242,15 +283,13 @@ export const NavBar: React.FC<NavBarProps> = ({ isMobileMenuOpen, onMobileMenuCl
 
               <div className="h-px bg-brand-border my-4"></div>
 
-              <div className="p-4 bg-brand-light rounded-2xl">
-                <span className="text-[10px] text-brand-muted uppercase font-extrabold tracking-wider block mb-1">
-                  Location Active
-                </span>
-                <span className="text-sm font-bold text-brand-dark flex items-center gap-1.5">
-                  <Star size={14} className="text-brand-red" />
-                  Prices tailored for Delhi NCR
+              <div className="p-4 bg-brand-light rounded-2xl flex gap-3 text-xs leading-relaxed font-semibold">
+                <Info size={16} className="text-brand-red flex-shrink-0 mt-0.5" />
+                <span className="text-brand-muted">
+                  Prices are updated dynamically according to your location parameters.
                 </span>
               </div>
+
             </div>
           </div>
           

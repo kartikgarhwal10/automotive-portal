@@ -11,7 +11,7 @@ interface VehicleListingProps {
 export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Filter states (initialized from search params if present)
+  // Filter states
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
   const [selectedBrands, setSelectedBrands] = useState<string[]>(
     searchParams.getAll('brand').flatMap(b => b.split(','))
@@ -25,18 +25,15 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
   const [selectedBodyTypes, setSelectedBodyTypes] = useState<string[]>(
     searchParams.getAll('bodyType').flatMap(b => b.split(','))
   );
-  const [priceMax, setPriceMax] = useState<number>(
-    parseFloat(searchParams.get('maxPrice') || (category === 'bike' ? '5.0' : '40.0'))
-  );
+  
+  const [priceMax, setPriceMax] = useState<number>(category === 'bike' ? 5.0 : 40.0);
   const [selectedSafety, setSelectedSafety] = useState<string>('');
-
-  // Sort State
   const [sortBy, setSortBy] = useState<string>('popular');
 
-  // Mobile Filter Drawer toggle
+  // Mobile filters drawer visibility (PRD 24)
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
-  // Re-sync states when URL parameters change (e.g. from hero search / Navbar clicks)
+  // Sync state with URL params
   useEffect(() => {
     setSearchQuery(searchParams.get('search') || '');
     setSelectedBrands(searchParams.getAll('brand').flatMap(b => b.split(',')).filter(Boolean));
@@ -65,52 +62,47 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
       list = list.filter(v => 
         v.brand.toLowerCase().includes(q) || 
         v.model.toLowerCase().includes(q) ||
-        `${v.brand} ${v.model}`.toLowerCase().includes(q)
+        v.bodyType.toLowerCase().includes(q)
       );
     }
 
-    // Brands checkbox
+    // Brands match
     if (selectedBrands.length > 0) {
       list = list.filter(v => selectedBrands.includes(v.brand));
     }
 
-    // Fuel checkbox
-    if (selectedFuels.length > 0) {
-      list = list.filter(v => v.fuelTypes.some(f => selectedFuels.includes(f)));
-    }
-
-    // Transmission checkbox
-    if (selectedTransmissions.length > 0) {
-      list = list.filter(v => v.transmissions.some(t => selectedTransmissions.includes(t)));
-    }
-
-    // Body Types checkbox
+    // Body type match
     if (selectedBodyTypes.length > 0) {
       list = list.filter(v => selectedBodyTypes.includes(v.bodyType));
     }
 
-    // Price Max Slider
-    list = list.filter(v => v.priceMin <= priceMax);
-
-    // Safety NCAP Rating
-    if (selectedSafety) {
-      list = list.filter(v => v.specifications.safety?.ncapRating.includes(selectedSafety));
+    // Fuel match
+    if (selectedFuels.length > 0) {
+      list = list.filter(v => v.fuelTypes.some(f => selectedFuels.includes(f)));
     }
 
-    // Sort mappings
+    // Transmission match
+    if (selectedTransmissions.length > 0) {
+      list = list.filter(v => v.transmissions.some(t => selectedTransmissions.includes(t)));
+    }
+
+    // Ex-showroom Max Price filter
+    list = list.filter(v => v.priceMin <= priceMax);
+
+    // GNCAP rating filter
+    if (selectedSafety === '5 Star') {
+      list = list.filter(v => v.specifications.safety?.ncapRating.includes('5 Star'));
+    } else if (selectedSafety === '3 Star') {
+      list = list.filter(v => v.specifications.safety?.ncapRating.includes('3 Star'));
+    }
+
+    // Sorting algorithm
     if (sortBy === 'price-low') {
       list.sort((a, b) => a.priceMin - b.priceMin);
     } else if (sortBy === 'price-high') {
       list.sort((a, b) => b.priceMin - a.priceMin);
     } else if (sortBy === 'rating') {
       list.sort((a, b) => b.rating - a.rating);
-    } else {
-      // default: popular / upcoming first
-      list.sort((a, b) => {
-        if (a.isUpcoming && !b.isUpcoming) return 1;
-        if (!a.isUpcoming && b.isUpcoming) return -1;
-        return (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0);
-      });
     }
 
     return list;
@@ -161,9 +153,18 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
           </p>
         </div>
 
-        {/* Sort Controls */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-brand-muted font-bold uppercase tracking-wider flex items-center gap-1.5">
+        {/* Sort and Filter controls */}
+        <div className="flex items-center gap-3 self-start md:self-auto">
+          {/* Mobile Filter Trigger Button (hidden lg:block, PRD 24) */}
+          <button
+            onClick={() => setIsMobileFilterOpen(true)}
+            className="lg:hidden h-10 px-4 bg-brand-red hover:bg-brand-red-hover text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Filter size={14} />
+            <span>Filter</span>
+          </button>
+
+          <span className="hidden sm:inline text-xs text-brand-muted font-bold uppercase tracking-wider flex items-center gap-1.5">
             <ArrowUpDown size={14} />
             Sort By:
           </span>
@@ -182,7 +183,7 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         
-        {/* --- DESKTOP FILTER SIDEBAR --- */}
+        {/* --- DESKTOP FILTER SIDEBAR (Hidden on Mobile) --- */}
         <aside className="hidden lg:block space-y-6 text-left border-r border-brand-border pr-6">
           <div className="flex justify-between items-center pb-4 border-b border-brand-border">
             <h3 className="font-extrabold text-sm text-brand-dark uppercase tracking-wider flex items-center gap-1.5">
@@ -318,16 +319,13 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
             </div>
           ) : (
             <div className="bg-white border border-brand-border rounded-3xl p-12 text-center max-w-md mx-auto space-y-4 my-10 shadow-premium">
-              <span className="text-4xl">🔍</span>
-              <h3 className="font-extrabold text-lg text-brand-dark">No Vehicles Found</h3>
-              <p className="text-xs text-brand-muted leading-relaxed font-semibold">
-                We couldn't find any {category === 'car' ? 'cars' : 'bikes'} matching your current filter filters. Try increasing your budget or clearing tags.
-              </p>
-              <button
+              <h3 className="text-base font-extrabold text-brand-dark uppercase tracking-wide">No vehicles found</h3>
+              <p className="text-xs text-brand-muted font-medium">Try broadening your pricing budget, changing selected brands, or clearing active filters.</p>
+              <button 
                 onClick={clearAllFilters}
-                className="bg-brand-red hover:bg-brand-red-hover text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                className="bg-brand-red hover:bg-brand-red-hover text-white text-xs font-bold px-6 py-3 rounded-xl uppercase tracking-wider cursor-pointer w-full"
               >
-                Clear All Filters
+                Reset All Filters
               </button>
             </div>
           )}
@@ -335,41 +333,42 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
 
       </div>
 
-      {/* --- STICKY MOBILE FILTER BUTTONS (Fixed bottom/sticky) --- */}
-      <div className="lg:hidden fixed bottom-20 left-4 right-4 z-20 flex gap-3 select-none">
-        <button
-          onClick={() => setIsMobileFilterOpen(true)}
-          className="flex-1 h-12 bg-brand-dark hover:bg-brand-red text-white flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-wider rounded-full shadow-lg border border-white/10 cursor-pointer"
-        >
-          <Filter size={14} />
-          <span>Filters ({selectedBrands.length + selectedFuels.length + selectedTransmissions.length + (selectedSafety ? 1 : 0)})</span>
-        </button>
-      </div>
-
-      {/* --- MOBILE COLLAPSIBLE DRAWER FILTER MENU --- */}
+      {/* --- MOBILE COLLAPSIBLE FILTER DRAWER (PRD 24) --- */}
       {isMobileFilterOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
-          <div className="w-[85vw] max-w-sm bg-white h-full flex flex-col shadow-2xl relative animate-slide-left animate-duration-300">
-            {/* Drawer Header */}
+          <div className="w-[88vw] max-w-md bg-white h-full flex flex-col shadow-2xl relative animate-slide-right animate-duration-300">
+            
+            {/* Header */}
             <div className="p-4 border-b border-brand-border flex items-center justify-between">
-              <h3 className="font-extrabold text-sm text-brand-dark uppercase tracking-wider flex items-center gap-1.5">
-                <Filter size={16} />
-                Filters
-              </h3>
-              <button 
-                onClick={() => setIsMobileFilterOpen(false)}
-                className="text-brand-muted hover:text-brand-red p-1 cursor-pointer"
-              >
-                <X size={20} />
-              </button>
+              <span className="font-extrabold text-sm uppercase tracking-wider text-brand-dark flex items-center gap-1.5">
+                <Filter size={16} className="text-brand-red" />
+                Filter Options
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={clearAllFilters}
+                  className="text-[10px] text-brand-muted hover:text-brand-red font-extrabold uppercase px-2 py-1"
+                >
+                  Reset
+                </button>
+                <button
+                  onClick={() => setIsMobileFilterOpen(false)}
+                  className="text-brand-muted hover:text-brand-red p-2.5"
+                  aria-label="Close filters"
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </div>
 
-            {/* Drawer filters layout content */}
+            {/* Scrollable Filters Content */}
             <div className="flex-1 overflow-y-auto p-4 space-y-6 text-left">
-              {/* Price range */}
+              
+              {/* Price range slider */}
               <div>
-                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-2">Price Budget</h4>
+                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-3">Price Budget</h4>
                 <div className="flex justify-between text-xs font-semibold mb-1">
+                  <span className="text-brand-muted">Max Ex-Showroom</span>
                   <span className="text-brand-red font-bold">₹{priceMax.toFixed(2)} Lakh</span>
                 </div>
                 <input
@@ -381,14 +380,20 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
                   onChange={(e) => setPriceMax(parseFloat(e.target.value))}
                   className="w-full h-1 bg-brand-light rounded-lg appearance-none cursor-pointer accent-brand-red"
                 />
+                <div className="flex justify-between text-[10px] text-brand-muted font-bold mt-1">
+                  <span>₹{category === 'bike' ? '1.0L' : '5.0L'}</span>
+                  <span>₹{category === 'bike' ? '5.0L' : '40.0L'}</span>
+                </div>
               </div>
 
-              {/* Brands selection */}
+              <hr className="border-brand-border" />
+
+              {/* Brand checkbox selection */}
               <div>
-                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-2">Brands</h4>
-                <div className="space-y-2">
+                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-3">Brands</h4>
+                <div className="space-y-2.5 max-h-40 overflow-y-auto pr-1">
                   {uniqueBrands.map((b) => (
-                    <label key={b} className="flex items-center gap-2 text-xs font-semibold text-brand-dark cursor-pointer">
+                    <label key={b} className="flex items-center gap-2 text-xs font-semibold text-brand-dark cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={selectedBrands.includes(b)}
@@ -401,12 +406,14 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
                 </div>
               </div>
 
-              {/* Fuel types */}
+              <hr className="border-brand-border" />
+
+              {/* Fuel selection */}
               <div>
-                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-2">Fuel Type</h4>
-                <div className="space-y-2">
+                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-3">Fuel Type</h4>
+                <div className="space-y-2.5">
                   {uniqueFuels.map((f) => (
-                    <label key={f} className="flex items-center gap-2 text-xs font-semibold text-brand-dark cursor-pointer">
+                    <label key={f} className="flex items-center gap-2 text-xs font-semibold text-brand-dark cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={selectedFuels.includes(f)}
@@ -418,24 +425,67 @@ export const VehicleListing: React.FC<VehicleListingProps> = ({ category }) => {
                   ))}
                 </div>
               </div>
+
+              <hr className="border-brand-border" />
+
+              {/* Transmission selection */}
+              <div>
+                <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-3">Transmission</h4>
+                <div className="space-y-2.5">
+                  {uniqueTransmissions.map((t) => (
+                    <label key={t} className="flex items-center gap-2 text-xs font-semibold text-brand-dark cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={selectedTransmissions.includes(t)}
+                        onChange={() => handleTransmissionChange(t)}
+                        className="accent-brand-red rounded border-brand-border h-4 w-4"
+                      />
+                      <span>{t}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {category === 'car' && (
+                <>
+                  <hr className="border-brand-border" />
+                  <div>
+                    <h4 className="text-xs font-extrabold text-brand-dark uppercase tracking-wider mb-3">Safety Rating</h4>
+                    <div className="space-y-2">
+                      {[
+                        { label: '5 Star rated (GNCAP)', value: '5 Star' },
+                        { label: '3 Star rated', value: '3 Star' }
+                      ].map((safety) => (
+                        <label key={safety.value} className="flex items-center gap-2 text-xs font-semibold text-brand-dark cursor-pointer select-none">
+                          <input
+                            type="radio"
+                            name="safety-group-mobile"
+                            checked={selectedSafety === safety.value}
+                            onChange={() => setSelectedSafety(safety.value)}
+                            className="accent-brand-red rounded border-brand-border h-4 w-4"
+                          />
+                          <span>{safety.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Apply actions */}
-            <div className="p-4 border-t border-brand-border flex gap-3 bg-brand-light">
-              <button
-                onClick={clearAllFilters}
-                className="flex-1 h-11 border border-brand-border rounded-xl text-xs font-bold text-brand-dark uppercase tracking-wider bg-white cursor-pointer"
-              >
-                Clear
-              </button>
+            {/* Sticky bottom results action trigger (PRD 24) */}
+            <div className="p-4 border-t border-brand-border bg-white shadow-premium">
               <button
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="flex-1 h-11 bg-brand-red hover:bg-brand-red-hover text-white rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="w-full h-12 bg-brand-red hover:bg-brand-red-hover text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
               >
-                Apply Filters
+                Show {filteredList.length} Vehicles
               </button>
             </div>
           </div>
+          
+          {/* Backdrop Tap area to close */}
+          <div className="flex-1" onClick={() => setIsMobileFilterOpen(false)}></div>
         </div>
       )}
 

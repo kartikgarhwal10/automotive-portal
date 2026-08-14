@@ -47,10 +47,13 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, type, extraData }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 select-none animate-fade-in animate-duration-200">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm p-0 md:p-4 select-none animate-fade-in animate-duration-200">
       
-      <div className="bg-white rounded-3xl w-full max-w-md shadow-premium border border-brand-border overflow-hidden relative transition-transform transform scale-100">
+      <div className="bg-white rounded-t-3xl md:rounded-3xl w-full max-w-md shadow-premium border-t md:border border-brand-border overflow-hidden relative transition-all duration-300 pb-[calc(12px+env(safe-area-inset-bottom))]">
         
+        {/* Drag handle for mobile bottom sheet */}
+        <div className="w-12 h-1 bg-brand-border rounded-full mx-auto my-3 md:hidden"></div>
+
         {/* Close Button */}
         <button 
           onClick={() => {

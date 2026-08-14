@@ -68,7 +68,7 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
     <div className="space-y-16 pb-20 select-none">
       
       {/* 1. HERO SEARCH MODULE WITH PREMIUM BACKGROUND */}
-      <section className="relative h-[480px] md:h-[560px] bg-brand-dark flex items-center justify-center text-center overflow-hidden">
+      <section className="relative h-[360px] md:h-[560px] bg-brand-dark flex items-center justify-center text-center overflow-hidden">
         {/* Ambient Dark Automotive Graphic Background Overlay */}
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center opacity-30"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/70 to-transparent"></div>
@@ -77,10 +77,10 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
           <span className="text-[10px] md:text-xs bg-brand-red text-white px-3 py-1 rounded-full font-extrabold uppercase tracking-widest mb-4">
             India's Premium Automotive Gateway
           </span>
-          <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-none mb-3">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-white tracking-tight leading-tight md:leading-none mb-3">
             DISCOVER YOUR NEXT VEHICLE
           </h1>
-          <p className="text-sm md:text-base text-white/70 max-w-lg mb-8 font-medium">
+          <p className="text-xs sm:text-sm md:text-base text-white/70 max-w-lg mb-8 font-medium">
             Explore ex-showroom variant prices, compare expert specs, calculate auto loan EMI, and unlock verified dealer offers.
           </p>
 
@@ -91,19 +91,19 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
               placeholder="Search e.g. Tata Nexon, Creta, Hybrid, Electric..."
               value={heroSearch}
               onChange={(e) => setHeroSearch(e.target.value)}
-              className="w-full h-14 pl-12 pr-28 rounded-2xl bg-white text-brand-dark focus:outline-none focus:ring-4 focus:ring-brand-red/20 shadow-xl text-sm font-semibold"
+              className="w-full h-12 md:h-14 pl-12 pr-24 md:pr-28 rounded-2xl bg-white text-brand-dark focus:outline-none focus:ring-4 focus:ring-brand-red/20 shadow-xl text-xs sm:text-sm font-semibold"
             />
             <SearchIcon className="absolute left-4 text-brand-muted" />
             <button
               type="submit"
-              className="absolute right-2 top-2 h-10 px-5 bg-brand-red hover:bg-brand-red-hover text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              className="absolute right-1.5 top-1.5 h-9 md:h-11 px-4 md:px-5 bg-brand-red hover:bg-brand-red-hover text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
             >
               Search
             </button>
           </form>
 
           {/* Quick searches shortcuts */}
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-xl text-[11px] text-white/60 font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-2 max-w-xl text-[10px] sm:text-[11px] text-white/60 font-semibold">
             <span className="text-white/40">Quick Searches:</span>
             {['SUV', 'Electric Cars', 'Under ₹10 Lakh', 'Automatic Cars', 'Upcoming Cars'].map((term) => (
               <button
@@ -139,10 +139,12 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
           </Link>
         </div>
 
-        {/* Scrollable list wrapper */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Scrollable snap carousel on mobile, standard grid on desktop */}
+        <div className="mobile-snap-carousel no-scrollbar">
           {popularCars.map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            <div key={vehicle.id} className="mobile-snap-carousel-item">
+              <VehicleCard vehicle={vehicle} />
+            </div>
           ))}
         </div>
       </section>
@@ -163,9 +165,12 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Scrollable snap carousel on mobile, standard grid on desktop */}
+        <div className="mobile-snap-carousel no-scrollbar">
           {popularBikes.map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+            <div key={vehicle.id} className="mobile-snap-carousel-item">
+              <VehicleCard vehicle={vehicle} />
+            </div>
           ))}
         </div>
       </section>
@@ -180,20 +185,22 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
           <p className="text-xs text-brand-muted mt-1 font-semibold">Locate vehicles grouped by ex-showroom entry cost ranges</p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        {/* Scrollable budget tiles on mobile */}
+        <div className="mobile-snap-carousel no-scrollbar">
           {budgetTiles.map((tile, idx) => (
-            <Link
-              key={idx}
-              to={tile.link}
-              className="bg-white border border-brand-border rounded-2xl p-5 hover:border-brand-red hover:shadow-premium hover:-translate-y-0.5 transition-all text-center flex flex-col items-center justify-center h-28 group"
-            >
-              <span className="text-xs font-black text-brand-dark group-hover:text-brand-red transition-colors">
-                {tile.label}
-              </span>
-              <span className="text-[10px] text-brand-muted font-bold mt-1.5 flex items-center gap-0.5">
-                Explore Models <ChevronRight size={10} />
-              </span>
-            </Link>
+            <div key={idx} className="mobile-snap-carousel-item !w-[160px] lg:!w-auto">
+              <Link
+                to={tile.link}
+                className="bg-white border border-brand-border rounded-2xl p-5 hover:border-brand-red hover:shadow-premium hover:-translate-y-0.5 transition-all text-center flex flex-col items-center justify-center h-28 group w-full"
+              >
+                <span className="text-xs font-black text-brand-dark group-hover:text-brand-red transition-colors">
+                  {tile.label}
+                </span>
+                <span className="text-[10px] text-brand-muted font-bold mt-1.5 flex items-center gap-0.5">
+                  Explore Models <ChevronRight size={10} />
+                </span>
+              </Link>
+            </div>
           ))}
         </div>
       </section>
@@ -245,44 +252,44 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Scrollable upcoming vehicles carousel on mobile */}
+        <div className="mobile-snap-carousel no-scrollbar">
           {upcomingVehicles.map((vehicle) => (
-            <div 
-              key={vehicle.id}
-              className="bg-white border border-brand-border rounded-3xl p-5 hover:shadow-premium-hover transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex justify-between items-center mb-3">
-                  <span className="bg-brand-red text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded">
-                    COMING SOON
-                  </span>
-                  <span className="text-[10px] text-brand-muted font-bold">
-                    Launch: {vehicle.launchDate}
-                  </span>
-                </div>
-
-                <div className="aspect-[16/10] bg-brand-light rounded-xl overflow-hidden mb-4">
-                  <img src={vehicle.image} alt={vehicle.model} className="w-full h-full object-cover" />
-                </div>
-
-                <h4 className="font-extrabold text-base text-brand-dark">{vehicle.brand} {vehicle.model}</h4>
-                <p className="text-xs text-brand-muted mt-1 font-medium">{vehicle.shortDescription}</p>
-              </div>
-
-              <div className="mt-6 pt-3 border-t border-brand-border flex items-center justify-between">
+            <div key={vehicle.id} className="mobile-snap-carousel-item">
+              <div className="bg-white border border-brand-border rounded-3xl p-5 hover:shadow-premium-hover transition-all flex flex-col justify-between h-full">
                 <div>
-                  <span className="text-[9px] text-brand-muted font-bold uppercase block leading-none">Expected Price</span>
-                  <span className="text-sm font-extrabold text-brand-red mt-1 block">
-                    ₹{vehicle.priceMin} - ₹{vehicle.priceMax} Lakh
-                  </span>
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="bg-brand-red text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded">
+                      COMING SOON
+                    </span>
+                    <span className="text-[10px] text-brand-muted font-bold">
+                      Launch: {vehicle.launchDate}
+                    </span>
+                  </div>
+
+                  <div className="aspect-[16/10] bg-brand-light rounded-xl overflow-hidden mb-4">
+                    <img src={vehicle.image} alt={vehicle.model} className="w-full h-full object-cover" />
+                  </div>
+
+                  <h4 className="font-extrabold text-base text-brand-dark">{vehicle.brand} {vehicle.model}</h4>
+                  <p className="text-xs text-brand-muted mt-1 font-medium leading-relaxed">{vehicle.shortDescription}</p>
                 </div>
-                
-                <Link
-                  to={`/${vehicle.category}s/${vehicle.slug}`}
-                  className="bg-brand-dark text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-brand-red transition-colors"
-                >
-                  Explore Specs
-                </Link>
+
+                <div className="mt-6 pt-3 border-t border-brand-border flex items-center justify-between">
+                  <div>
+                    <span className="text-[9px] text-brand-muted font-bold uppercase block leading-none">Expected Price</span>
+                    <span className="text-sm font-extrabold text-brand-red mt-1 block">
+                      ₹{vehicle.priceMin} - ₹{vehicle.priceMax} Lakh
+                    </span>
+                  </div>
+                  
+                  <Link
+                    to={`/${vehicle.category}s/${vehicle.slug}`}
+                    className="bg-brand-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-brand-red transition-colors"
+                  >
+                    Explore Specs
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
@@ -314,42 +321,42 @@ export const Home: React.FC<HomeProps> = ({ onRequestEnquiry }) => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Scrollable EV vehicles list on mobile */}
+          <div className="mobile-snap-carousel no-scrollbar">
             {electricVehicles.slice(0, 3).map((vehicle) => (
-              <div 
-                key={vehicle.id}
-                className="bg-white/5 border border-white/10 rounded-3xl p-5 hover:bg-white/10 transition-all text-white flex flex-col justify-between"
-              >
-                <div>
-                  <div className="aspect-[16/10] bg-black/40 rounded-xl overflow-hidden mb-4">
-                    <img src={vehicle.image} alt={vehicle.model} className="w-full h-full object-cover opacity-90" />
-                  </div>
-                  <h4 className="font-extrabold text-base">{vehicle.brand} {vehicle.model}</h4>
-                  <p className="text-xs text-white/60 mt-1 line-clamp-2">{vehicle.shortDescription}</p>
-
-                  <div className="grid grid-cols-2 gap-3 mt-4 text-xs font-semibold text-white/80">
-                    <div className="bg-white/5 p-2 rounded-lg">
-                      <span className="text-[9px] text-white/40 font-bold block mb-0.5 uppercase">Certified Range</span>
-                      <span className="text-emerald-400 font-extrabold">{vehicle.mileageRange.split(' ')[0]} km</span>
+              <div key={vehicle.id} className="mobile-snap-carousel-item">
+                <div className="bg-white/5 border border-white/10 rounded-3xl p-5 hover:bg-white/10 transition-all text-white flex flex-col justify-between h-full">
+                  <div>
+                    <div className="aspect-[16/10] bg-black/40 rounded-xl overflow-hidden mb-4">
+                      <img src={vehicle.image} alt={vehicle.model} className="w-full h-full object-cover opacity-90" />
                     </div>
-                    <div className="bg-white/5 p-2 rounded-lg">
-                      <span className="text-[9px] text-white/40 font-bold block mb-0.5 uppercase">Engine/Power</span>
-                      <span className="text-emerald-400 font-extrabold">{vehicle.specifications.engine?.power || '150 bhp'}</span>
+                    <h4 className="font-extrabold text-base">{vehicle.brand} {vehicle.model}</h4>
+                    <p className="text-xs text-white/60 mt-1 line-clamp-2">{vehicle.shortDescription}</p>
+
+                    <div className="grid grid-cols-2 gap-3 mt-4 text-xs font-semibold text-white/80">
+                      <div className="bg-white/5 p-2 rounded-lg">
+                        <span className="text-[9px] text-white/40 font-bold block mb-0.5 uppercase">Certified Range</span>
+                        <span className="text-emerald-400 font-extrabold">{vehicle.mileageRange.split(' ')[0]} km</span>
+                      </div>
+                      <div className="bg-white/5 p-2 rounded-lg">
+                        <span className="text-[9px] text-white/40 font-bold block mb-0.5 uppercase">Engine/Power</span>
+                        <span className="text-emerald-400 font-extrabold">{vehicle.specifications.engine?.power || '150 bhp'}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="mt-6 pt-3 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-white">
-                    ₹{vehicle.priceMin}L onwards
-                  </span>
-                  
-                  <Link
-                    to={`/${vehicle.category}s/${vehicle.slug}`}
-                    className="text-xs font-bold text-emerald-400 hover:text-white transition-colors"
-                  >
-                    View Details →
-                  </Link>
+                  <div className="mt-6 pt-3 border-t border-white/10 flex items-center justify-between">
+                    <span className="text-sm font-extrabold text-white">
+                      ₹{vehicle.priceMin}L onwards
+                    </span>
+                    
+                    <Link
+                      to={`/${vehicle.category}s/${vehicle.slug}`}
+                      className="text-xs font-bold text-emerald-400 hover:text-white transition-colors"
+                    >
+                      View Details →
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}

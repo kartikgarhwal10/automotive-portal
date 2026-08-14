@@ -1,111 +1,142 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  // Mobile accordion state (PRD 38)
+  const [openSection, setOpenSection] = useState<string | null>(null);
+
+  const toggleSection = (section: string) => {
+    setOpenSection(openSection === section ? null : section);
+  };
+
+  const sections = [
+    {
+      id: 'cars',
+      title: 'New Cars',
+      links: [
+        { label: 'Explore Cars', path: '/cars' },
+        { label: 'Upcoming Cars', path: '/cars?upcoming=true' },
+        { label: 'Compare Cars', path: '/compare' },
+        { label: 'Car Reviews', path: '/news?category=Reviews' }
+      ]
+    },
+    {
+      id: 'bikes',
+      title: 'New Bikes',
+      links: [
+        { label: 'Explore Bikes', path: '/bikes' },
+        { label: 'Upcoming Bikes', path: '/bikes?upcoming=true' },
+        { label: 'Compare Bikes', path: '/compare' },
+        { label: 'Bike Reviews', path: '/news?category=Reviews' }
+      ]
+    },
+    {
+      id: 'used',
+      title: 'Used Vehicles',
+      links: [
+        { label: 'Buy Used Cars', path: '/used-cars' },
+        { label: 'Sell Your Car', path: '/used-cars' },
+        { label: 'Certified Cars', path: '/used-cars?certified=true' }
+      ]
+    },
+    {
+      id: 'content',
+      title: 'Content & Media',
+      links: [
+        { label: 'Latest News', path: '/news' },
+        { label: 'Launches', path: '/news?category=Launches' },
+        { label: 'Video Reviews', path: '/news' }
+      ]
+    },
+    {
+      id: 'company',
+      title: 'Company',
+      links: [
+        { label: 'About Us', path: '#' },
+        { label: 'Careers', path: '#' },
+        { label: 'Advertise with Us', path: '#' },
+        { label: 'Terms & Conditions', path: '#' },
+        { label: 'Privacy Policy', path: '#' }
+      ]
+    }
+  ];
+
   return (
-    <footer className="bg-brand-dark text-white pt-16 pb-8 md:pb-12 mt-auto border-t border-white/10 select-none">
+    <footer className="bg-brand-dark text-white pt-12 pb-24 md:pb-12 mt-auto border-t border-white/10 select-none">
       <div className="max-w-[1300px] mx-auto px-4">
         
-        {/* Top Grid Sections */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12 text-left">
-          
-          {/* Col 1: Cars */}
-          <div>
-            <h4 className="text-sm font-extrabold uppercase tracking-wider text-brand-red mb-4">
-              New Cars
-            </h4>
-            <ul className="space-y-2.5 text-xs text-white/70 font-semibold">
-              <li><Link to="/cars" className="hover:text-white transition-colors">Explore Cars</Link></li>
-              <li><Link to="/cars?upcoming=true" className="hover:text-white transition-colors">Upcoming Cars</Link></li>
-              <li><Link to="/compare" className="hover:text-white transition-colors">Compare Cars</Link></li>
-              <li><Link to="/news?category=Reviews" className="hover:text-white transition-colors">Car Reviews</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 2: Bikes */}
-          <div>
-            <h4 className="text-sm font-extrabold uppercase tracking-wider text-brand-red mb-4">
-              New Bikes
-            </h4>
-            <ul className="space-y-2.5 text-xs text-white/70 font-semibold">
-              <li><Link to="/bikes" className="hover:text-white transition-colors">Explore Bikes</Link></li>
-              <li><Link to="/bikes?upcoming=true" className="hover:text-white transition-colors">Upcoming Bikes</Link></li>
-              <li><Link to="/compare" className="hover:text-white transition-colors">Compare Bikes</Link></li>
-              <li><Link to="/news?category=Reviews" className="hover:text-white transition-colors">Bike Reviews</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 3: Used Cars */}
-          <div>
-            <h4 className="text-sm font-extrabold uppercase tracking-wider text-brand-red mb-4">
-              Used Vehicles
-            </h4>
-            <ul className="space-y-2.5 text-xs text-white/70 font-semibold">
-              <li><Link to="/used-cars" className="hover:text-white transition-colors">Buy Used Cars</Link></li>
-              <li><Link to="/used-cars" className="hover:text-white transition-colors">Sell Your Car</Link></li>
-              <li><Link to="/used-cars?certified=true" className="hover:text-white transition-colors">Certified Cars</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 4: Editorial Content */}
-          <div>
-            <h4 className="text-sm font-extrabold uppercase tracking-wider text-brand-red mb-4">
-              Content & media
-            </h4>
-            <ul className="space-y-2.5 text-xs text-white/70 font-semibold">
-              <li><Link to="/news" className="hover:text-white transition-colors">Latest News</Link></li>
-              <li><Link to="/news?category=Launches" className="hover:text-white transition-colors">Launches</Link></li>
-              <li><Link to="/news" className="hover:text-white transition-colors">Video Reviews</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 5: Company */}
-          <div>
-            <h4 className="text-sm font-extrabold uppercase tracking-wider text-brand-red mb-4">
-              Company
-            </h4>
-            <ul className="space-y-2.5 text-xs text-white/70 font-semibold">
-              <li><Link to="#" className="hover:text-white transition-colors">About Us</Link></li>
-              <li><Link to="#" className="hover:text-white transition-colors">Careers</Link></li>
-              <li><Link to="#" className="hover:text-white transition-colors">Advertise with Us</Link></li>
-              <li><Link to="#" className="hover:text-white transition-colors">Terms & Conditions</Link></li>
-              <li><Link to="#" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-            </ul>
-          </div>
-
+        {/* --- DESKTOP CATEGORIES GRID (Hidden on Mobile) --- */}
+        <div className="hidden md:grid grid-cols-5 gap-8 mb-12 text-left">
+          {sections.map((sec) => (
+            <div key={sec.id}>
+              <h4 className="text-sm font-extrabold uppercase tracking-wider text-brand-red mb-4">
+                {sec.title}
+              </h4>
+              <ul className="space-y-2.5 text-xs text-white/70 font-semibold">
+                {sec.links.map((link, idx) => (
+                  <li key={idx}>
+                    <Link to={link.path} className="hover:text-white transition-colors">{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <hr className="border-white/10 mb-8" />
+        {/* --- MOBILE ACCORDIONS LIST (Hidden on Desktop, PRD 38) --- */}
+        <div className="block md:hidden border-b border-white/10 mb-8 divide-y divide-white/5 text-left">
+          {sections.map((sec) => (
+            <div key={sec.id} className="py-2.5">
+              <button
+                onClick={() => toggleSection(sec.id)}
+                className="w-full flex items-center justify-between py-2 text-xs font-extrabold uppercase tracking-wider text-white focus:outline-none"
+              >
+                <span>{sec.title}</span>
+                {openSection === sec.id ? <ChevronUp size={16} className="text-brand-red" /> : <ChevronDown size={16} className="text-white/60" />}
+              </button>
+              
+              {openSection === sec.id && (
+                <ul className="space-y-3.5 pl-3 pt-2.5 pb-4 text-xs text-white/75 font-semibold animate-fade-in">
+                  {sec.links.map((link, idx) => (
+                    <li key={idx}>
+                      <Link to={link.path} className="block py-1 hover:text-white transition-colors">{link.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
 
         {/* Contact and Newsletter Footer Block */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8 text-xs text-white/70">
-          <div className="flex flex-wrap justify-center md:justify-start gap-6 font-bold">
-            <div className="flex items-center gap-2">
-              <Phone size={14} className="text-brand-red" />
+          <div className="flex flex-col sm:flex-row flex-wrap justify-center md:justify-start gap-4 md:gap-6 font-bold text-center sm:text-left">
+            <div className="flex items-center justify-center sm:justify-start gap-2">
+              <Phone size={14} className="text-brand-red flex-shrink-0" />
               <span>1800-OCTANE-AUTO</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Mail size={14} className="text-brand-red" />
+            <div className="flex items-center justify-center sm:justify-start gap-2">
+              <Mail size={14} className="text-brand-red flex-shrink-0" />
               <span>support@ag-octane.com</span>
             </div>
-            <div className="flex items-center gap-2">
-              <MapPin size={14} className="text-brand-red" />
+            <div className="flex items-center justify-center sm:justify-start gap-2">
+              <MapPin size={14} className="text-brand-red flex-shrink-0" />
               <span>Gurugram, Haryana, India</span>
             </div>
           </div>
 
           {/* Newsletter Input Box */}
           <div className="w-full md:w-auto">
-            <form onSubmit={(e) => e.preventDefault()} className="flex">
+            <form onSubmit={(e) => e.preventDefault()} className="flex justify-center">
               <input
                 type="email"
-                placeholder="Subscribe to our newsletter"
-                className="bg-white/10 text-white border border-white/10 rounded-l-lg px-3.5 py-2 text-xs focus:outline-none focus:border-brand-red w-full md:w-56"
+                placeholder="Subscribe to newsletter"
+                className="bg-white/10 text-white border border-white/10 rounded-l-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-brand-red w-full max-w-[240px] md:w-56"
               />
               <button 
                 type="submit" 
-                className="bg-brand-red hover:bg-brand-red-hover text-white font-bold px-4 py-2 rounded-r-lg uppercase transition-colors cursor-pointer"
+                className="bg-brand-red hover:bg-brand-red-hover text-white font-bold px-4 py-2.5 rounded-r-xl uppercase transition-colors cursor-pointer text-xs"
               >
                 Join
               </button>
@@ -116,12 +147,12 @@ export const Footer: React.FC = () => {
         <hr className="border-white/10 mb-8" />
 
         {/* Bottom Social Media Icons & Copyright */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-[11px] text-white/50 text-center sm:text-left font-semibold">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+          <p className="text-[11px] text-white/50 font-semibold leading-relaxed max-w-xl">
             &copy; 2026 AG OCTANE India. Built for premium automotive research. Inspired by Indian discovery portals. All images are mockups.
           </p>
 
-          <div className="flex items-center gap-4 text-white/75">
+          <div className="flex items-center gap-5 text-white/75">
             {/* Facebook */}
             <a href="#" className="hover:text-brand-red transition-colors" aria-label="Facebook">
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">

@@ -178,8 +178,11 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ onRequestEnquiry }
             <div className="bg-white border border-brand-border rounded-3xl overflow-hidden shadow-premium p-4 md:p-6">
               
               {/* Featured View */}
-              <div className="aspect-[16/10] bg-brand-light rounded-2xl overflow-hidden mb-4">
+              <div className="aspect-[16/10] bg-brand-light rounded-2xl overflow-hidden mb-4 relative">
                 <img src={activeImage} alt={vehicle.model} className="w-full h-full object-cover" />
+                <span className="absolute bottom-3 right-3 bg-brand-dark/80 text-white text-[10px] font-extrabold px-3 py-1 rounded-full backdrop-blur-sm z-10 select-none">
+                  {vehicle.images.indexOf(activeImage) + 1} / {vehicle.images.length}
+                </span>
               </div>
 
               {/* Thumbnails list */}
@@ -470,7 +473,7 @@ export const VehicleDetail: React.FC<VehicleDetailProps> = ({ onRequestEnquiry }
       </div>
 
       {/* --- STICKY FOOTER CTA BAR FOR MOBILE / DESKTOP (PRD requirement 51) --- */}
-      <div className="fixed bottom-0 left-0 right-0 md:bottom-3 z-40 bg-white border-t border-brand-border md:border md:rounded-full md:max-w-2xl md:mx-auto shadow-[0_-4px_25px_0_rgba(0,0,0,0.1)] px-6 py-3 flex items-center justify-between select-none">
+      <div className="fixed bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-3 left-0 right-0 z-40 bg-white border-t border-brand-border md:border md:rounded-full md:max-w-2xl md:mx-auto shadow-[0_-4px_25px_0_rgba(0,0,0,0.1)] px-6 py-3 flex items-center justify-between select-none">
         <div className="text-left leading-none">
           <span className="text-[10px] text-brand-muted uppercase font-bold block">Active Variant</span>
           <span className="text-sm font-extrabold text-brand-dark mt-1 block max-w-[140px] truncate">{selectedVariant?.name || vehicle.model}</span>

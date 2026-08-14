@@ -215,16 +215,17 @@ export const Comparison: React.FC<ComparisonProps> = ({ onRequestEnquiry }) => {
       {/* 2. SPECIFICATION MATRIX COMPARISON TABLES */}
       {vehicle1 && vehicle2 ? (
         <div className="bg-white border border-brand-border rounded-3xl overflow-hidden shadow-premium">
-          <table className="w-full text-xs text-left border-collapse">
-            
-            {/* Table Column headers */}
-            <thead>
-              <tr className="bg-brand-light text-brand-dark uppercase tracking-wider text-[11px] font-extrabold border-b border-brand-border">
-                <th className="p-4 w-1/3">Technical Specification</th>
-                <th className="p-4 w-1/3">{vehicle1.brand} {vehicle1.model}</th>
-                <th className="p-4 w-1/3">{vehicle2.brand} {vehicle2.model}</th>
-              </tr>
-            </thead>
+          <div className="w-full overflow-x-auto no-scrollbar">
+            <table className="w-full text-[13px] text-left border-collapse min-w-[600px]">
+              
+              {/* Table Column headers */}
+              <thead>
+                <tr className="bg-brand-light text-brand-dark uppercase tracking-wider text-[11px] font-extrabold border-b border-brand-border">
+                  <th className="p-4 w-[40%]">Technical Specification</th>
+                  <th className="p-4 w-[30%]">{vehicle1.brand} {vehicle1.model}</th>
+                  <th className="p-4 w-[30%]">{vehicle2.brand} {vehicle2.model}</th>
+                </tr>
+              </thead>
 
             {/* Table Data */}
             <tbody className="divide-y divide-brand-border font-semibold text-brand-dark">
@@ -371,7 +372,8 @@ export const Comparison: React.FC<ComparisonProps> = ({ onRequestEnquiry }) => {
               </tr>
 
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
       ) : (
         <div className="bg-white border border-brand-border rounded-3xl p-12 text-center max-w-md mx-auto space-y-4 shadow-premium">

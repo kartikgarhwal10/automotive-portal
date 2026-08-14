@@ -18,13 +18,18 @@
 }
 
 @layer base {
+  html, body, #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden; /* Strict overflow prevention */
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-brand-light);
     color: var(--color-brand-dark);
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -32,6 +37,13 @@
   /* Tap target and outline resets for premium feel */
   a, button, select, input {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Target comfortable inputs zoom prevention in iOS Safari */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
   }
 }
 
@@ -57,4 +69,42 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Mobile swipe carousels snap scrolling rules (PRD 17) */
+.mobile-snap-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+
+.mobile-snap-carousel-item {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  width: 85vw; /* Leaves 15vw continuation hint */
+}
+
+@media (min-width: 640px) {
+  .mobile-snap-carousel-item {
+    width: 45vw;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobile-snap-carousel {
+    overflow-x: visible;
+    scroll-snap-type: none;
+    display: grid;
+    gap: 24px;
+    padding-bottom: 0;
+  }
+  
+  .mobile-snap-carousel-item {
+    width: auto;
+    flex-shrink: 1;
+  }
 }
